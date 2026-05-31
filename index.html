@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrossFit Box Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-principal: #0f1115;
+            --bg-secundario: #151922;
+            --bg-cartao: #1b212c;
+            --bg-cartao-hover: #232b38;
+            --texto-principal: #f3f5f7;
+            --texto-secundario: #a5afbb;
+            --texto-fraco: #7a8593;
+            --cor-primaria: #ff6b00;
+            --cor-primaria-hover: #e55f00;
+            --cor-primaria-soft: rgba(255, 107, 0, 0.12);
+            --cor-sucesso: #29c46a;
+            --cor-aviso: #ffb020;
+            --cor-erro: #ff5c5c;
+            --cor-azul: #35a7ff;
+            --cor-roxo: #8b5cf6;
+            --bg-input: #11161f;
+            --border-input: #2e3746;
+            --bg-dinamico: #121821;
+            --bg-descricao: #2a1b11;
+            --texto-descricao: #ffb27a;
+            --sombra: rgba(0, 0, 0, 0.35);
+            --linha-separadora: #2b3441;
+            --radius-xl: 22px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 10px;
+        }
+
+        body.light-mode {
+            --bg-principal: #f4f5f7;
+            --bg-secundario: #eceff3;
+            --bg-cartao: #ffffff;
+            --bg-cartao-hover: #f8fafc;
+            --texto-principal: #1b2128;
+            --texto-secundario: #5c6775;
+            --texto-fraco: #7c8795;
+            --cor-primaria: #e55f00;
+            --cor-primaria-hover: #c74f00;
+            --cor-primaria-soft: rgba(229, 95, 0, 0.10);
+            --cor-sucesso: #1f9f52;
+            --cor-aviso: #c98200;
+            --cor-erro: #d83a3a;
+            --cor-azul: #1877f2;
+            --cor-roxo: #7c3aed;
+            --bg-input: #ffffff;
+            --border-input: #d8dee7;
+            --bg-dinamico: #f6f8fb;
+            --bg-descricao: #fff0e5;
+            --texto-descricao: #a24a00;
+            --sombra: rgba(15, 23, 42, 0.08);
+            --linha-separadora: #e5eaf1;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at top, rgba(255, 107, 0, 0.12), transparent 22%),
+                linear-gradient(180deg, var(--bg-secundario), var(--bg-principal));
+            color: var(--texto-principal);
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 18px 16px 30px;
+        }
+
+        h1, h2, h3, h4 {
+            margin-top: 0;
+            color: var(--texto-principal);
+        }
+
+        h1.titulo-ecra,
+        #titulo-registo {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 2rem;
+            margin-bottom: 18px;
+        }
+
+        h3 {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid var(--linha-separadora);
+            padding-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        h4 {
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        p {
+            line-height: 1.55;
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--texto-secundario);
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 15px;
+            margin-top: 0;
+            margin-bottom: 18px;
+            background-color: var(--bg-input);
+            color: var(--texto-principal);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+        }
+
+        textarea {
+            min-height: 88px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--cor-primaria);
+            box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.16);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 15px;
+            font-weight: 800;
+            font-family: 'Inter', sans-serif;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+        }
+
+        button:hover { transform: translateY(-1px); }
+        button:active { transform: scale(0.985); }
+
+        .btn-principal {
+            background: linear-gradient(135deg, var(--cor-primaria), var(--cor-primaria-hover));
+            color: white;
+            box-shadow: 0 10px 24px rgba(229, 95, 0, 0.25);
+        }
+
+        .btn-principal:hover {
+            filter: brightness(1.03);
+        }
+
+        .btn-secundario {
+            background: var(--bg-dinamico);
+            color: var(--texto-principal);
+            border: 1px solid var(--border-input);
+        }
+
+        .btn-login-google {
+            background: #ffffff;
+            color: #202124;
+            max-width: 260px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+        }
+
+        .btn-editar-modo {
+            background: linear-gradient(135deg, #ffb020, #ff8a00);
+            color: #231300;
+            box-shadow: 0 10px 24px rgba(255, 176, 32, 0.22);
+        }
+
+        .btn-adicionar {
+            background-color: transparent;
+            color: var(--cor-primaria);
+            border: 2px dashed var(--cor-primaria);
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-remover {
+            background-color: transparent;
+            color: var(--cor-erro);
+            border: 1px solid var(--cor-erro);
+            padding: 12px;
+            margin-top: 15px;
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+        }
+
+        .btn-logout,
+        .btn-tema {
+            width: auto;
+        }
+
+        .btn-logout {
+            background-color: transparent;
+            color: var(--texto-principal);
+            padding: 10px 12px;
+            font-size: 0.85em;
+            border: 1px solid var(--border-input);
+        }
+
+        .btn-tema {
+            flex: 0 0 48px;
+            background: var(--bg-dinamico);
+            font-size: 1.1rem;
+            color: var(--texto-principal);
+            border-radius: 14px;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border: 1px solid var(--border-input);
+        }
+
+        .card {
+            background: linear-gradient(180deg, var(--bg-cartao), var(--bg-cartao));
+            padding: 22px;
+            border-radius: var(--radius-xl);
+            box-shadow: 0 10px 28px var(--sombra);
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.04);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            background: var(--bg-cartao-hover);
+        }
+
+        .hero-box {
+            background:
+                linear-gradient(135deg, rgba(255, 107, 0, 0.18), rgba(255, 107, 0, 0.03)),
+                var(--bg-cartao);
+            border: 1px solid rgba(255, 107, 0, 0.24);
+        }
+
+        .hero-box-top {
+            text-align: center;
+            padding-top: 18px;
+            padding-bottom: 20px;
+        }
+
+        .hero-topline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 800;
+            color: var(--cor-primaria);
+            margin-bottom: 12px;
+        }
+
+        .hero-title {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            font-size: 2.35rem;
+            line-height: 1;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .hero-title-small {
+            font-size: 1.55rem;
+            line-height: 1.05;
+            letter-spacing: 1.2px;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            color: var(--texto-secundario);
+            margin-bottom: 0;
+            font-size: 0.98rem;
+        }
+
+        .mensagem-feedback {
+            display: none;
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .feedback-sucesso {
+            display: block;
+            background: rgba(41, 196, 106, 0.12);
+            color: var(--cor-sucesso);
+            border: 1px solid rgba(41, 196, 106, 0.24);
+        }
+
+        .feedback-erro {
+            display: block;
+            background: rgba(255, 92, 92, 0.12);
+            color: var(--cor-erro);
+            border: 1px solid rgba(255, 92, 92, 0.24);
+        }
+
+        .feedback-aviso {
+            display: block;
+            background: rgba(255, 176, 32, 0.12);
+            color: var(--cor-aviso);
+            border: 1px solid rgba(255, 176, 32, 0.24);
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--linha-separadora);
+            margin: 20px 0;
+        }
+
+        .topo-utilizador {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .utilizador-info {
+            font-size: 0.92rem;
+            color: var(--texto-secundario);
+            background: var(--bg-dinamico);
+            border: 1px solid var(--border-input);
+            padding: 10px 14px;
+            border-radius: 999px;
+        }
+
+        .navbar {
+            display: flex;
+            background: rgba(27, 33, 44, 0.85);
+            padding: 8px;
+            border-radius: 18px;
+            box-shadow: 0 10px 28px var(--sombra);
+            margin-bottom: 20px;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 12px;
+            z-index: 20;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        body.light-mode .navbar {
+            background: rgba(255,255,255,0.88);
+        }
+
+        .nav-btn {
+            flex: 1;
+            background: transparent;
+            color: var(--texto-secundario);
+            padding: 12px 8px;
+            margin: 0;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            text-align: center;
+            min-width: 90px;
+        }
+
+        .nav-btn.ativo {
+            background: linear-gradient(135deg, var(--cor-primaria), var(--cor-primaria-hover));
+            color: white;
+            box-shadow: 0 8px 22px rgba(229, 95, 0, 0.20);
+        }
+
+        .ecra { display: none; }
+        .ecra.ativo { display: block; }
+
+        .campo-dinamico {
+            display: none;
+            margin-top: 8px;
+            padding: 15px;
+            background-color: var(--bg-dinamico);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-input);
+        }
+
+        .caixa-descricao {
+            display: none;
+            font-size: 0.92rem;
+            color: var(--texto-descricao);
+            margin-top: 4px;
+            margin-bottom: 15px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-descricao);
+            border: 1px solid rgba(255, 107, 0, 0.12);
+        }
+
+        .historico-exercicio,
+        .wod-item {
+            background: var(--bg-dinamico);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 14px;
+            border: 1px solid var(--border-input);
+        }
+
+        .acoes-historico,
+        .acoes-wod {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn-pequeno {
+            padding: 12px;
+            font-size: 0.9rem;
+            border-radius: 12px;
+            font-weight: 800;
+        }
+
+        .btn-cor-editar {
+            background-color: #ffb020;
+            color: #231300;
+        }
+
+        .btn-cor-apagar {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .estatisticas-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .estatistica-destaque {
+            background:
+                linear-gradient(135deg, rgba(255,107,0,1), rgba(155,55,0,0.96));
+            color: white;
+            padding: 24px 18px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 16px 28px rgba(229, 95, 0, 0.22);
+        }
+
+        .estatistica-destaque h3 {
+            font-size: 2.2rem;
+            margin: 0;
+            border: none;
+            padding: 0;
+            color: white;
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .estatistica-destaque p {
+            margin: 6px 0 0 0;
+            font-size: 0.8rem;
+            opacity: 0.92;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 800;
+        }
+
+        .grafico-container {
+            position: relative;
+            height: 260px;
+            width: 100%;
+            margin-top: 18px;
+        }
+
+        .calendario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 8px;
+        }
+
+        .btn-cal-nav {
+            width: auto;
+            min-width: 48px;
+            padding: 10px 14px;
+            font-size: 1.05rem;
+            background: var(--bg-dinamico);
+            color: var(--texto-principal);
+            border: 1px solid var(--border-input);
+        }
+
+        .dias-semana,
+        .grid-calendario {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .dias-semana {
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.78rem;
+            color: var(--texto-secundario);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .dia-cal {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: var(--bg-dinamico);
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--texto-principal);
+            border: 1px solid transparent;
+        }
+
+        .dia-vazio { background: transparent; border-color: transparent; }
+        .dia-treino {
+            background: linear-gradient(135deg, var(--cor-primaria), var(--cor-primaria-hover));
+            color: white;
+        }
+        .dia-hoje { border: 2px solid var(--cor-primaria); }
+        .dia-clicavel { cursor: pointer; }
+        .dia-clicavel:hover { transform: scale(1.04); }
+        .dia-wod {
+            box-shadow: inset 0 0 0 1px rgba(53, 167, 255, 0.38);
+            position: relative;
+        }
+        .dia-wod::after {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--cor-azul);
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+        }
+        .dia-wod-selecionado {
+            border: 2px solid var(--cor-azul);
+            background: rgba(53, 167, 255, 0.14);
+        }
+
+        .loading-texto {
+            text-align: center;
+            color: var(--texto-secundario);
+        }
+
+        .subtexto-ajuda {
+            text-align: center;
+            color: var(--texto-secundario);
+            font-size: 0.92rem;
+            margin-top: -2px;
+        }
+
+        .linha-filtros {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 800;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: var(--cor-primaria-soft);
+            color: var(--cor-primaria);
+            border: 1px solid rgba(255, 107, 0, 0.16);
+        }
+
+        .wod-meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .wod-descricao {
+            color: var(--texto-secundario);
+            margin-bottom: 10px;
+            white-space: pre-line;
+        }
+
+        .wod-exercicios {
+            padding-left: 18px;
+            color: var(--texto-principal);
+            margin: 0;
+        }
+
+        .wod-exercicios li {
+            margin-bottom: 6px;
+        }
+
+        .nota-box {
+            background: var(--bg-dinamico);
+            border: 1px solid var(--border-input);
+            border-radius: 14px;
+            padding: 14px;
+            color: var(--texto-secundario);
+            font-size: 0.92rem;
+        }
+
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 520px;
+            padding: 28px;
+            border-radius: 28px;
+            background:
+                linear-gradient(160deg, rgba(255,107,0,0.12), rgba(255,107,0,0.02)),
+                var(--bg-cartao);
+            border: 1px solid rgba(255,107,0,0.18);
+            box-shadow: 0 18px 38px var(--sombra);
+            text-align: center;
+        }
+
+        .login-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.8rem;
+            text-transform: uppercase;
+            line-height: 0.95;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .login-subtitle {
+            color: var(--texto-secundario);
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 640px) {
+            .app-shell {
+                padding: 14px 12px 24px;
+            }
+
+            .estatisticas-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .acoes-historico,
+            .acoes-wod,
+            .linha-filtros {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-btn {
+                min-width: calc(50% - 6px);
+                flex: unset;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .hero-title-small {
+                font-size: 1.28rem;
+            }
+
+            h1.titulo-ecra,
+            #titulo-registo {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <div id="ecra-login" class="login-wrap">
+            <div class="login-card">
+                <div class="hero-topline">🏋️ BOX MODE ACTIVE</div>
+                <h1 class="login-title">CrossFit<br>Box Tracker</h1>
+                <p class="login-subtitle">Regista treinos, acompanha PRs, explora WODs e mantém o teu histórico sempre pronto para a próxima sessão.</p>
+                <button id="btn-login" class="btn-login-google">Entrar com Google</button>
+            </div>
+        </div>
+
+        <div id="app-conteudo" style="display:none;">
+            <div class="card hero-box hero-box-top">
+                <div class="hero-topline">🏋️ BOX MODE ACTIVE</div>
+                <div class="hero-title hero-title-small">TREINA.REGISTA.EVOLUI</div>
+                <p class="hero-subtitle">Regista sessões, acompanha PRs e explora WODs com uma interface mais ligada ao universo CrossFit.</p>
+            </div>
+
+            <div id="mensagem-feedback" class="mensagem-feedback"></div>
+
+            <div class="topo-utilizador">
+                <div class="utilizador-info" id="utilizador-info">Não autenticado</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button id="btn-logout" class="btn-logout">Sair</button>
+                    <button class="btn-tema" id="btn-alternar-tema" onclick="alternarTema()" title="Mudar Tema">☀️</button>
+                </div>
+            </div>
+
+            <div class="navbar">
+                <button class="nav-btn" id="btn-registo" onclick="mudarEcra('registo')">📝 Registo</button>
+                <button class="nav-btn ativo" id="btn-calendario" onclick="mudarEcra('calendario')">📅 Calendário</button>
+                <button class="nav-btn" id="btn-historico" onclick="mudarEcra('historico')">📋 Histórico</button>
+                <button class="nav-btn" id="btn-dashboard" onclick="mudarEcra('dashboard')">📈 Dashboard</button>
+                <button class="nav-btn" id="btn-wods" onclick="mudarEcra('wods')">🔥 WOD Explorer</button>
+            </div>
+
+            <div id="ecra-registo" class="ecra">
+                <h1 id="titulo-registo">Registo da Sessão</h1>
+                <form id="formulario-wod">
+                    <div class="card">
+                        <h3>Informação Geral</h3>
+
+                        <label for="dataTreino">Data do treino</label>
+                        <input type="date" id="dataTreino">
+
+                        <label for="notasGerais">Notas da box</label>
+                        <textarea id="notasGerais" placeholder="Ex: Treino das 07h, boa energia, deadlifts pesados, adaptei muscle-ups..."></textarea>
+                    </div>
+
+                    <div id="lista-exercicios"></div>
+
+                    <button type="button" class="btn-adicionar" onclick="adicionarExercicio()">+ Adicionar bloco de treino</button>
+                    <button type="button" id="btn-guardar-principal" class="btn-principal" onclick="guardarTreino()">Guardar Sessão</button>
+                </form>
+            </div>
+
+            <div id="ecra-calendario" class="ecra ativo">
+                <h1 class="titulo-ecra">Calendário da Box</h1>
+                <div class="card">
+                    <div class="calendario-header">
+                        <button class="btn-cal-nav" onclick="mudarMes(-1)">❮</button>
+                        <h3 id="mes-ano-display" style="margin:0; border:none; padding:0;">Mês Ano</h3>
+                        <button class="btn-cal-nav" onclick="mudarMes(1)">❯</button>
+                    </div>
+
+                    <div class="dias-semana">
+                        <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                    </div>
+
+                    <div id="grid-dias" class="grid-calendario"></div>
+                </div>
+                <p class="subtexto-ajuda">Clica num dia laranja para editar um treino guardado. Os teus registos continuam ligados ao Firebase.</p>
+            </div>
+
+            <div id="ecra-historico" class="ecra">
+                <h1 class="titulo-ecra">Histórico de Treino</h1>
+                <div id="conteudo-historico">
+                    <div class="card"><p class="loading-texto">A carregar sessões...</p></div>
+                </div>
+            </div>
+
+            <div id="ecra-dashboard" class="ecra">
+                <h1 class="titulo-ecra">Painel de Performance</h1>
+
+                <div class="estatisticas-grid">
+                    <div class="estatistica-destaque">
+                        <h3 id="dash-total-treinos">0</h3>
+                        <p>Sessões</p>
+                    </div>
+                    <div class="estatistica-destaque" style="background:linear-gradient(135deg,#35a7ff,#1877f2); box-shadow:0 16px 28px rgba(24,119,242,0.18);">
+                        <h3 id="dash-total-prs">0</h3>
+                        <p>PRs</p>
+                    </div>
+                    <div class="estatistica-destaque" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9); box-shadow:0 16px 28px rgba(109,40,217,0.18);">
+                        <h3 id="dash-total-blocos">0</h3>
+                        <p>Blocos</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4 style="text-align:center;">🏆 Pesquisa de Recorde Pessoal</h4>
+                    <label for="pesquisa-pr">Nome do movimento</label>
+                    <input type="text" id="pesquisa-pr" list="lista-movimentos" placeholder="Ex: Deadlift">
+                    <button class="btn-principal" onclick="procurarPR()" style="margin-top:0;">Procurar PR</button>
+                    <div id="resultado-pr" style="margin-top: 15px; font-weight: 700; text-align: center; color: var(--cor-primaria);"></div>
+                </div>
+
+                <div class="card">
+                    <h4 style="text-align:center;">Distribuição dos Blocos de Treino</h4>
+                    <div class="grafico-container">
+                        <canvas id="graficoTiposTreino"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ecra-wods" class="ecra">
+                <h1 class="titulo-ecra">WOD Explorer</h1>
+
+                <div class="card">
+                    <h3>Explorar WODs</h3>
+
+                    <div class="linha-filtros">
+                        <div>
+                            <label for="wodData">Data específica</label>
+                            <input type="date" id="wodData">
+                        </div>
+                        <div>
+                            <label for="wodPesquisarTexto">Filtro por nome</label>
+                            <input type="text" id="wodPesquisarTexto" placeholder="Ex: Cindy, Fran, Open...">
+                        </div>
+                    </div>
+
+                    <div class="calendario-header">
+                        <button class="btn-cal-nav" onclick="mudarMesWod(-1)">❮</button>
+                        <h3 id="wod-mes-ano-display" style="margin:0; border:none; padding:0;">Mês Ano</h3>
+                        <button class="btn-cal-nav" onclick="mudarMesWod(1)">❯</button>
+                    </div>
+
+                    <div class="dias-semana">
+                        <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                    </div>
+                    <div id="grid-dias-wod" class="grid-calendario" style="margin-bottom:16px;"></div>
+
+                    <button class="btn-principal" onclick="carregarWODs()">Procurar WODs</button>
+                </div>
+
+                <div class="nota-box">
+                    Liga este ecrã à API de WODs ajustando o objeto <strong>CONFIG_WOD_API</strong> no script. A app já fica preparada para data, mês, ano, filtro e importação para o registo.
+                </div>
+
+                <div id="conteudo-wods" style="margin-top:20px;">
+                    <div class="card"><p class="loading-texto">Seleciona uma data ou navega no calendário para explorar WODs.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <datalist id="lista-movimentos">
+            <option value="Back Squat"></option>
+            <option value="Front Squat"></option>
+            <option value="Deadlift"></option>
+            <option value="Snatch"></option>
+            <option value="Clean"></option>
+            <option value="Clean & Jerk"></option>
+            <option value="Thruster"></option>
+            <option value="Overhead Squat"></option>
+            <option value="Pull-up (Max Reps)"></option>
+            <option value="Bar Muscle-up (Max Reps)"></option>
+            <option value="Row"></option>
+            <option value="Burpees"></option>
+            <option value="Wall Balls"></option>
+        </datalist>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs,
+            query,
+            orderBy,
+            doc,
+            deleteDoc,
+            updateDoc,
+            where
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDr9f7XhzvnOVMKo0Gl8rGCvp0vY32whek",
+            authDomain: "crossfit-app-172ec.firebaseapp.com",
+            projectId: "crossfit-app-172ec",
+            storageBucket: "crossfit-app-172ec.firebasestorage.app",
+            messagingSenderId: "409253954322",
+            appId: "1:409253954322:web:11beaa3bce41951925a9cb",
+            measurementId: "G-V6KYML3TKB"
+        };
+
+        const CONFIG_WOD_API = {
+            enabled: false,
+            baseUrl: "http://localhost:3000/api/v1",
+            endpointList: "/workouts",
+            useDateQueryParam: false,
+            dateQueryParamName: "date",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        window.treinosGuardadosNaMemoria = {};
+        window.idTreinoEmEdicao = null;
+        window.graficoAtual = null;
+        window.dataVisualizadaCal = new Date();
+        window.dataVisualizadaWod = new Date();
+        window.contadorExercicios = 0;
+        window.utilizadorAtual = null;
+        window.wodsNaMemoria = [];
+        window.wodDatasComConteudo = new Set();
+        window.dataSelecionadaWod = null;
+
+        const ecraLogin = document.getElementById('ecra-login');
+        const appConteudo = document.getElementById('app-conteudo');
+        const btnLogin = document.getElementById('btn-login');
+        const btnLogout = document.getElementById('btn-logout');
+        const utilizadorInfo = document.getElementById('utilizador-info');
+        const feedback = document.getElementById('mensagem-feedback');
+
+        function mostrarFeedback(texto, tipo = 'sucesso') {
+            feedback.className = 'mensagem-feedback';
+            feedback.textContent = texto;
+            if (tipo === 'sucesso') feedback.classList.add('feedback-sucesso');
+            if (tipo === 'erro') feedback.classList.add('feedback-erro');
+            if (tipo === 'aviso') feedback.classList.add('feedback-aviso');
+
+            clearTimeout(window.feedbackTimer);
+            window.feedbackTimer = setTimeout(() => {
+                feedback.className = 'mensagem-feedback';
+                feedback.textContent = '';
+            }, 4000);
+        }
+
+        function formatarData(dataIso) {
+            if (!dataIso) return '';
+            const partes = dataIso.split('-');
+            if (partes.length !== 3) return dataIso;
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        function obterRefTreinos() {
+            return collection(db, "historico_wods");
+        }
+
+        function obterQueryTreinosDoUtilizador(ordenacao = "asc") {
+            if (!auth.currentUser) return null;
+            return query(
+                obterRefTreinos(),
+                where("uid", "==", auth.currentUser.uid),
+                orderBy("data", ordenacao)
+            );
+        }
+
+        function atualizarInfoUtilizador(user) {
+            utilizadorInfo.innerText = user
+                ? `Atleta: ${user.displayName || user.email || user.uid}`
+                : 'Não autenticado';
+        }
+
+        function resetFormularioTreino() {
+            document.getElementById('formulario-wod').reset();
+            document.getElementById('lista-exercicios').innerHTML = '';
+            window.contadorExercicios = 0;
+            window.adicionarExercicio();
+            document.getElementById('dataTreino').valueAsDate = new Date();
+
+            const btnGuardar = document.getElementById('btn-guardar-principal');
+            btnGuardar.innerText = "Guardar Sessão";
+            btnGuardar.classList.remove('btn-editar-modo');
+
+            document.getElementById('titulo-registo').innerText = "Registo da Sessão";
+            window.idTreinoEmEdicao = null;
+        }
+
+        window.alternarTema = function() {
+            document.body.classList.toggle('light-mode');
+            const temaClaroAtivo = document.body.classList.contains('light-mode');
+            document.getElementById('btn-alternar-tema').innerText = temaClaroAtivo ? '🌙' : '☀️';
+
+            if (document.getElementById('ecra-dashboard').classList.contains('ativo')) {
+                window.carregarDashboard();
+            }
+        };
+
+        window.mudarEcra = function(nomeEcra) {
+            document.querySelectorAll('.ecra').forEach(ecra => ecra.classList.remove('ativo'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('ativo'));
+
+            document.getElementById('ecra-' + nomeEcra).classList.add('ativo');
+            document.getElementById('btn-' + nomeEcra).classList.add('ativo');
+
+            if (nomeEcra === 'historico') window.carregarHistorico();
+            if (nomeEcra === 'dashboard') window.carregarDashboard();
+            if (nomeEcra === 'calendario') window.carregarCalendario();
+            if (nomeEcra === 'wods') {
+                atualizarCabecalhoWod();
+                desenharGrelhaWods();
+            }
+        };
+
+        window.procurarPR = function() {
+            const textoPesquisa = document.getElementById('pesquisa-pr').value.trim().toLowerCase();
+            const resultadoDiv = document.getElementById('resultado-pr');
+
+            if (textoPesquisa === "") {
+                resultadoDiv.innerText = "Escreve um movimento primeiro.";
+                return;
+            }
+
+            let maxCarga = 0;
+            let dataDoPR = "";
+            let nomeMovimentoEncontrado = "";
+
+            Object.values(window.treinosGuardadosNaMemoria).forEach(treino => {
+                if (treino.exercicios) {
+                    treino.exercicios.forEach(ex => {
+                        if (
+                            ex.tipo_treino === 'pr' &&
+                            ex.movimento &&
+                            ex.movimento.toLowerCase().includes(textoPesquisa)
+                        ) {
+                            const cargaAtual = parseFloat(ex.carga);
+                            if (!isNaN(cargaAtual) && cargaAtual > maxCarga) {
+                                maxCarga = cargaAtual;
+                                dataDoPR = formatarData(treino.data);
+                                nomeMovimentoEncontrado = ex.movimento;
+                            }
+                        }
+                    });
+                }
+            });
+
+            if (maxCarga > 0) {
+                resultadoDiv.innerHTML = `🔥 PR de ${nomeMovimentoEncontrado}: <span style="font-size:1.5em; display:block;">${maxCarga} Kg</span> alcançado em ${dataDoPR}`;
+            } else {
+                resultadoDiv.innerText = `Ainda não tens nenhum PR registado para "${textoPesquisa}".`;
+            }
+        };
+
+        window.mudarMes = function(direcao) {
+            window.dataVisualizadaCal.setMonth(window.dataVisualizadaCal.getMonth() + direcao);
+            window.desenharGrelhaCalendario();
+        };
+
+        window.carregarCalendario = async function() {
+            if (!auth.currentUser) return;
+
+            try {
+                const pedido = obterQueryTreinosDoUtilizador("asc");
+                const resposta = await getDocs(pedido);
+
+                window.treinosGuardadosNaMemoria = {};
+                resposta.forEach(item => {
+                    window.treinosGuardadosNaMemoria[item.id] = item.data();
+                });
+
+                window.desenharGrelhaCalendario();
+            } catch (erro) {
+                console.error("Erro ao carregar calendário:", erro);
+                mostrarFeedback("Erro ao carregar calendário.", "erro");
+            }
+        };
+
+        window.desenharGrelhaCalendario = function() {
+            const grid = document.getElementById('grid-dias');
+            grid.innerHTML = '';
+
+            const ano = window.dataVisualizadaCal.getFullYear();
+            const mes = window.dataVisualizadaCal.getMonth();
+            const nomesMeses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+            document.getElementById('mes-ano-display').innerText = `${nomesMeses[mes]} ${ano}`;
+
+            const primeiroDiaDaSemana = new Date(ano, mes, 1).getDay();
+            const totalDiasNoMes = new Date(ano, mes + 1, 0).getDate();
+
+            for (let i = 0; i < primeiroDiaDaSemana; i++) {
+                grid.innerHTML += `<div class="dia-cal dia-vazio"></div>`;
+            }
+
+            const mapaTreinos = {};
+            Object.keys(window.treinosGuardadosNaMemoria).forEach(id => {
+                const treino = window.treinosGuardadosNaMemoria[id];
+                if (treino.data) mapaTreinos[treino.data] = id;
+            });
+
+            const hoje = new Date();
+            const hojeTexto = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+
+            for (let dia = 1; dia <= totalDiasNoMes; dia++) {
+                const dataCicloTexto = `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+                let classesExtra = "";
+                let onClickAcao = "";
+
+                if (dataCicloTexto === hojeTexto) classesExtra += " dia-hoje";
+
+                if (mapaTreinos[dataCicloTexto]) {
+                    classesExtra += " dia-treino dia-clicavel";
+                    const idDoTreino = mapaTreinos[dataCicloTexto];
+                    onClickAcao = `onclick="editarTreino('${idDoTreino}')" title="Ver/Editar Sessão"`;
+                }
+
+                grid.innerHTML += `<div class="dia-cal${classesExtra}" ${onClickAcao}>${dia}</div>`;
+            }
+        };
+
+        window.carregarDashboard = async function() {
+            if (!auth.currentUser) return;
+
+            try {
+                const pedido = obterQueryTreinosDoUtilizador("asc");
+                const resposta = await getDocs(pedido);
+
+                window.treinosGuardadosNaMemoria = {};
+                resposta.forEach(item => {
+                    window.treinosGuardadosNaMemoria[item.id] = item.data();
+                });
+
+                document.getElementById('dash-total-treinos').innerText = resposta.size;
+
+                const contagem = { amrap: 0, fortime: 0, emom: 0, tabata: 0, pr: 0 };
+                let totalPRs = 0;
+                let totalBlocos = 0;
+
+                resposta.forEach(item => {
+                    const treino = item.data();
+                    if (treino.exercicios) {
+                        treino.exercicios.forEach(ex => {
+                            totalBlocos++;
+                            if (contagem[ex.tipo_treino] !== undefined) contagem[ex.tipo_treino]++;
+                            if (ex.tipo_treino === 'pr') totalPRs++;
+                        });
+                    }
+                });
+
+                document.getElementById('dash-total-prs').innerText = totalPRs;
+                document.getElementById('dash-total-blocos').innerText = totalBlocos;
+
+                const ctx = document.getElementById('graficoTiposTreino').getContext('2d');
+                if (window.graficoAtual) window.graficoAtual.destroy();
+
+                const corLetrasGrafico = document.body.classList.contains('light-mode') ? '#5c6775' : '#a5afbb';
+
+                window.graficoAtual = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['AMRAP', 'For Time', 'EMOM', 'Tabata', 'PR / Força'],
+                        datasets: [{
+                            data: [contagem.amrap, contagem.fortime, contagem.emom, contagem.tabata, contagem.pr],
+                            backgroundColor: ['#ff6b00', '#35a7ff', '#ffb020', '#29c46a', '#8b5cf6'],
+                            borderWidth: 0,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: corLetrasGrafico,
+                                    font: { family: 'Inter', size: 12, weight: 700 }
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (erro) {
+                console.error("Erro ao carregar dashboard:", erro);
+                mostrarFeedback("Erro ao carregar dashboard.", "erro");
+            }
+        };
+
+        window.carregarHistorico = async function() {
+            if (!auth.currentUser) return;
+
+            const areaHistorico = document.getElementById('conteudo-historico');
+            areaHistorico.innerHTML = '<div class="card"><p class="loading-texto">A carregar sessões...</p></div>';
+
+            try {
+                const pedido = obterQueryTreinosDoUtilizador("desc");
+                const resposta = await getDocs(pedido);
+
+                areaHistorico.innerHTML = '';
+                window.treinosGuardadosNaMemoria = {};
+
+                if (resposta.empty) {
+                    areaHistorico.innerHTML = '<div class="card"><p class="loading-texto">Ainda não tens sessões registadas.</p></div>';
+                    return;
+                }
+
+                resposta.forEach((documento) => {
+                    const treino = documento.data();
+                    const docId = documento.id;
+
+                    window.treinosGuardadosNaMemoria[docId] = treino;
+                    const dataFormatada = formatarData(treino.data);
+
+                    let cartaoHTML = `
+                        <div class="card" id="cartao-${docId}">
+                            <div class="wod-meta">
+                                <span class="badge">📅 ${dataFormatada}</span>
+                                <span class="badge">${(treino.exercicios || []).length} blocos</span>
+                            </div>
+                            <h3 style="color: var(--cor-primaria); border:none; padding-bottom:0; margin-bottom:10px;">Sessão Guardada</h3>
+                            <p style="font-size: 0.95em; color: var(--texto-secundario);"><strong>Notas:</strong> ${treino.notas || '-'}</p>
+                            <hr>
+                            <h4>Blocos de treino</h4>
+                    `;
+
+                    if (treino.exercicios && treino.exercicios.length > 0) {
+                        treino.exercicios.forEach((ex, index) => {
+                            const tipoMaiusculo = (ex.tipo_treino || '').toUpperCase();
+
+                            cartaoHTML += `<div class="historico-exercicio"><strong>#${index + 1} • ${tipoMaiusculo}</strong>`;
+
+                            if (ex.categoria) {
+                                cartaoHTML += ` <span style="color:var(--cor-primaria); font-size:0.82em; font-weight:800;">(${ex.categoria.toUpperCase()})</span>`;
+                            }
+
+                            cartaoHTML += `<br><span style="font-size:0.92em; color:var(--texto-principal); display:inline-block; margin-top:6px;">`;
+
+                            if (ex.tipo_treino === 'amrap') {
+                                cartaoHTML += `Rondas: <strong>${ex.rondas || 0}</strong> | Reps extra: <strong>${ex.reps || 0}</strong>`;
+                            } else if (ex.tipo_treino === 'fortime') {
+                                cartaoHTML += `Tempo total: <strong>${ex.tempo_total || 'N/A'}</strong>`;
+                            } else if (ex.tipo_treino === 'emom') {
+                                cartaoHTML += `Minutos concluídos: <strong>${ex.minutos || 0}</strong><br>Notas: ${ex.notas || '-'}`;
+                            } else if (ex.tipo_treino === 'tabata') {
+                                cartaoHTML += `Score total: <strong>${ex.score || 0}</strong>`;
+                            } else if (ex.tipo_treino === 'pr') {
+                                cartaoHTML += `Movimento: <strong style="color:var(--cor-primaria);">${ex.movimento || '-'}</strong> | Carga: <strong>${ex.carga || 0} Kg</strong>`;
+                            }
+
+                            cartaoHTML += `</span></div>`;
+                        });
+                    }
+
+                    cartaoHTML += `
+                        <div class="acoes-historico">
+                            <button class="btn-pequeno btn-cor-editar" onclick="editarTreino('${docId}')">✏️ Editar</button>
+                            <button class="btn-pequeno btn-whatsapp" onclick="partilharWhatsApp('${docId}')">📲 WhatsApp</button>
+                            <button class="btn-pequeno btn-cor-apagar" onclick="apagarTreino('${docId}')">🗑️ Apagar</button>
+                        </div>
+                    </div>`;
+
+                    areaHistorico.innerHTML += cartaoHTML;
+                });
+            } catch (erro) {
+                console.error("Erro ao carregar histórico:", erro);
+                areaHistorico.innerHTML = '<div class="card"><p style="text-align:center; color:var(--cor-erro);">Erro ao carregar histórico.</p></div>';
+                mostrarFeedback("Erro ao carregar histórico.", "erro");
+            }
+        };
+
+        window.partilharWhatsApp = function(docId) {
+            const treino = window.treinosGuardadosNaMemoria[docId];
+            if (!treino) return;
+
+            let mensagem = `💪 *Sessão de CrossFit - ${formatarData(treino.data) || ''}*\n`;
+
+            if (treino.exercicios && treino.exercicios.length > 0) {
+                treino.exercicios.forEach((ex, index) => {
+                    mensagem += `\n*${index + 1}.* ${(ex.tipo_treino || '').toUpperCase()}`;
+
+                    if (ex.tipo_treino === 'amrap') mensagem += ` - ${ex.rondas || 0} rondas + ${ex.reps || 0} reps`;
+                    else if (ex.tipo_treino === 'fortime') mensagem += ` - Tempo: ${ex.tempo_total || 'N/A'}`;
+                    else if (ex.tipo_treino === 'emom') mensagem += ` - ${ex.minutos || 0} min`;
+                    else if (ex.tipo_treino === 'tabata') mensagem += ` - Score: ${ex.score || 0}`;
+                    else if (ex.tipo_treino === 'pr') mensagem += ` - ${ex.movimento || '-'}: ${ex.carga || 0} Kg`;
+                });
+            }
+
+            mensagem += `\n\nNotas: ${treino.notas || '-'}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(mensagem)}`, '_blank');
+        };
+
+        window.apagarTreino = async function(id) {
+            if (!confirm("Tens a certeza que queres apagar esta sessão?")) return;
+
+            try {
+                await deleteDoc(doc(db, "historico_wods", id));
+                delete window.treinosGuardadosNaMemoria[id];
+                mostrarFeedback("Sessão apagada com sucesso.", "sucesso");
+
+                if (document.getElementById('ecra-calendario').classList.contains('ativo')) {
+                    await window.carregarCalendario();
+                } else {
+                    await window.carregarHistorico();
+                }
+            } catch (erro) {
+                console.error("Erro ao apagar treino:", erro);
+                mostrarFeedback("Não foi possível apagar a sessão.", "erro");
+            }
+        };
+
+        window.editarTreino = function(id) {
+            if (!window.treinosGuardadosNaMemoria[id]) {
+                mostrarFeedback("Os dados da sessão ainda estão a ser carregados.", "aviso");
+                return;
+            }
+
+            const treinoInfo = window.treinosGuardadosNaMemoria[id];
+            window.idTreinoEmEdicao = id;
+
+            window.mudarEcra('registo');
+
+            document.getElementById('titulo-registo').innerText = "Editar Sessão";
+            const btnGuardar = document.getElementById('btn-guardar-principal');
+            btnGuardar.innerText = "Atualizar Sessão";
+            btnGuardar.classList.add('btn-editar-modo');
+
+            document.getElementById('dataTreino').value = treinoInfo.data || '';
+            document.getElementById('notasGerais').value = treinoInfo.notas || '';
+            document.getElementById('lista-exercicios').innerHTML = '';
+            window.contadorExercicios = 0;
+
+            if (treinoInfo.exercicios) {
+                treinoInfo.exercicios.forEach(ex => {
+                    window.adicionarExercicio();
+                    const idAtual = window.contadorExercicios;
+
+                    document.getElementById('tipoTreino-' + idAtual).value = ex.tipo_treino;
+                    window.atualizarCampos(idAtual);
+
+                    if (ex.categoria) document.getElementById('valor-categoria-' + idAtual).value = ex.categoria;
+
+                    if (ex.tipo_treino === 'amrap') {
+                        document.getElementById('valor-rondas-' + idAtual).value = ex.rondas || '';
+                        document.getElementById('valor-reps-' + idAtual).value = ex.reps || '';
+                    } else if (ex.tipo_treino === 'fortime') {
+                        document.getElementById('valor-tempo-' + idAtual).value = ex.tempo_total || '';
+                    } else if (ex.tipo_treino === 'emom') {
+                        document.getElementById('valor-minutos-' + idAtual).value = ex.minutos || '';
+                        document.getElementById('valor-notas-emom-' + idAtual).value = ex.notas || '';
+                    } else if (ex.tipo_treino === 'tabata') {
+                        document.getElementById('valor-score-' + idAtual).value = ex.score || '';
+                    } else if (ex.tipo_treino === 'pr') {
+                        document.getElementById('valor-movimento-' + idAtual).value = ex.movimento || '';
+                        document.getElementById('valor-carga-' + idAtual).value = ex.carga || '';
+                    }
+                });
+            }
+        };
+
+        window.adicionarExercicio = function(predefinido = null) {
+            window.contadorExercicios++;
+            const id = window.contadorExercicios;
+
+            const htmlNovoExercicio = `
+                <div class="bloco-exercicio card" id="bloco-${id}">
+                    <h3>Bloco ${id}</h3>
+
+                    <label>Tipo de treino</label>
+                    <select id="tipoTreino-${id}" onchange="atualizarCampos(${id})">
+                        <option value="">-- Seleciona --</option>
+                        <option value="amrap">AMRAP</option>
+                        <option value="fortime">For Time / RFT</option>
+                        <option value="emom">EMOM</option>
+                        <option value="tabata">Tabata / Intervalo</option>
+                        <option value="pr">Recorde Pessoal (PR)</option>
+                    </select>
+
+                    <div id="descricao-${id}" class="caixa-descricao"></div>
+
+                    <div id="categoria-${id}" class="campo-dinamico">
+                        <label>Categoria</label>
+                        <select id="valor-categoria-${id}">
+                            <option value="rx">RX (Como prescrito)</option>
+                            <option value="scaled">Scaled (Adaptado)</option>
+                        </select>
+                    </div>
+
+                    <div id="amrap-${id}" class="campo-dinamico">
+                        <label>Rondas</label>
+                        <input type="number" id="valor-rondas-${id}">
+                        <label>Reps extra</label>
+                        <input type="number" id="valor-reps-${id}">
+                    </div>
+
+                    <div id="fortime-${id}" class="campo-dinamico">
+                        <label>Tempo total</label>
+                        <input type="text" id="valor-tempo-${id}" placeholder="Ex: 15:30">
+                    </div>
+
+                    <div id="emom-${id}" class="campo-dinamico">
+                        <label>Minutos concluídos</label>
+                        <input type="number" id="valor-minutos-${id}">
+                        <label>Notas</label>
+                        <input type="text" id="valor-notas-emom-${id}">
+                    </div>
+
+                    <div id="tabata-${id}" class="campo-dinamico">
+                        <label>Score total</label>
+                        <input type="number" id="valor-score-${id}">
+                    </div>
+
+                    <div id="pr-${id}" class="campo-dinamico">
+                        <label>Movimento</label>
+                        <input type="text" id="valor-movimento-${id}" list="lista-movimentos">
+                        <label>Carga (Kg)</label>
+                        <input type="number" id="valor-carga-${id}">
+                    </div>
+
+                    <button type="button" class="btn-remover" onclick="removerExercicio(${id})">🗑️ Remover bloco</button>
+                </div>
+            `;
+
+            document.getElementById('lista-exercicios').insertAdjacentHTML('beforeend', htmlNovoExercicio);
+
+            if (predefinido) {
+                document.getElementById('tipoTreino-' + id).value = predefinido.tipo_treino || '';
+                window.atualizarCampos(id);
+
+                if (predefinido.categoria) {
+                    document.getElementById('valor-categoria-' + id).value = predefinido.categoria;
+                }
+
+                if (predefinido.tipo_treino === 'amrap') {
+                    document.getElementById('valor-rondas-' + id).value = predefinido.rondas || '';
+                    document.getElementById('valor-reps-' + id).value = predefinido.reps || '';
+                } else if (predefinido.tipo_treino === 'fortime') {
+                    document.getElementById('valor-tempo-' + id).value = predefinido.tempo_total || '';
+                } else if (predefinido.tipo_treino === 'emom') {
+                    document.getElementById('valor-minutos-' + id).value = predefinido.minutos || '';
+                    document.getElementById('valor-notas-emom-' + id).value = predefinido.notas || '';
+                } else if (predefinido.tipo_treino === 'tabata') {
+                    document.getElementById('valor-score-' + id).value = predefinido.score || '';
+                } else if (predefinido.tipo_treino === 'pr') {
+                    document.getElementById('valor-movimento-' + id).value = predefinido.movimento || '';
+                    document.getElementById('valor-carga-' + id).value = predefinido.carga || '';
+                }
+            }
+        };
+
+        window.removerExercicio = function(id) {
+            const el = document.getElementById('bloco-' + id);
+            if (el) el.remove();
+        };
+
+        window.atualizarCampos = function(id) {
+            document.getElementById('categoria-' + id).style.display = 'none';
+            document.getElementById('amrap-' + id).style.display = 'none';
+            document.getElementById('fortime-' + id).style.display = 'none';
+            document.getElementById('emom-' + id).style.display = 'none';
+            document.getElementById('tabata-' + id).style.display = 'none';
+            document.getElementById('pr-' + id).style.display = 'none';
+
+            const caixaDescricao = document.getElementById('descricao-' + id);
+            caixaDescricao.style.display = 'none';
+
+            const tipoEscolhido = document.getElementById('tipoTreino-' + id).value;
+
+            if (tipoEscolhido === 'amrap') {
+                caixaDescricao.innerHTML = "<strong>AMRAP:</strong> Máximo de rondas e repetições dentro do tempo definido.";
+                caixaDescricao.style.display = 'block';
+            }
+            if (tipoEscolhido === 'fortime') {
+                caixaDescricao.innerHTML = "<strong>For Time:</strong> Completa a tarefa no menor tempo possível.";
+                caixaDescricao.style.display = 'block';
+            }
+            if (tipoEscolhido === 'emom') {
+                caixaDescricao.innerHTML = "<strong>EMOM:</strong> Executa o bloco no início de cada minuto.";
+                caixaDescricao.style.display = 'block';
+            }
+            if (tipoEscolhido === 'tabata') {
+                caixaDescricao.innerHTML = "<strong>Tabata:</strong> Intervalos curtos e intensos com trabalho/descanso definidos.";
+                caixaDescricao.style.display = 'block';
+            }
+            if (tipoEscolhido === 'pr') {
+                caixaDescricao.innerHTML = "<strong>PR:</strong> Registo de melhor marca em carga ou reps.";
+                caixaDescricao.style.display = 'block';
+            }
+
+            if (['amrap', 'fortime', 'emom', 'tabata'].includes(tipoEscolhido)) {
+                document.getElementById('categoria-' + id).style.display = 'block';
+            }
+
+            if (tipoEscolhido) {
+                document.getElementById(tipoEscolhido + '-' + id).style.display = 'block';
+            }
+        };
+
+        function validarTreino(dataGeral, listaDeExerciciosParaGuardar) {
+            if (!dataGeral) {
+                mostrarFeedback("Escolhe uma data para a sessão.", "aviso");
+                return false;
+            }
+
+            if (listaDeExerciciosParaGuardar.length === 0) {
+                mostrarFeedback("Adiciona pelo menos um bloco de treino válido.", "aviso");
+                return false;
+            }
+
+            return true;
+        }
+
+        window.guardarTreino = async function() {
+            if (!auth.currentUser) {
+                mostrarFeedback("Tens de iniciar sessão primeiro.", "erro");
+                return;
+            }
+
+            const botaoGuardar = document.getElementById('btn-guardar-principal');
+            const emEdicao = !!window.idTreinoEmEdicao;
+            botaoGuardar.innerText = "A processar...";
+
+            const dataGeral = document.getElementById('dataTreino').value;
+            const notasGerais = document.getElementById('notasGerais').value.trim();
+
+            const listaDeExerciciosParaGuardar = [];
+            const blocosDesenhados = document.querySelectorAll('.bloco-exercicio');
+
+            blocosDesenhados.forEach(bloco => {
+                const idTexto = bloco.id.split('-')[1];
+                const id = parseInt(idTexto);
+                const tipo = document.getElementById('tipoTreino-' + id).value;
+
+                if (!tipo) return;
+
+                const exercicioObj = { tipo_treino: tipo };
+
+                if (['amrap', 'fortime', 'emom', 'tabata'].includes(tipo)) {
+                    exercicioObj.categoria = document.getElementById('valor-categoria-' + id).value;
+                }
+
+                if (tipo === 'amrap') {
+                    exercicioObj.rondas = document.getElementById('valor-rondas-' + id).value || '0';
+                    exercicioObj.reps = document.getElementById('valor-reps-' + id).value || '0';
+                } else if (tipo === 'fortime') {
+                    exercicioObj.tempo_total = document.getElementById('valor-tempo-' + id).value || '';
+                } else if (tipo === 'emom') {
+                    exercicioObj.minutos = document.getElementById('valor-minutos-' + id).value || '0';
+                    exercicioObj.notas = document.getElementById('valor-notas-emom-' + id).value || '';
+                } else if (tipo === 'tabata') {
+                    exercicioObj.score = document.getElementById('valor-score-' + id).value || '0';
+                } else if (tipo === 'pr') {
+                    exercicioObj.movimento = document.getElementById('valor-movimento-' + id).value || '';
+                    exercicioObj.carga = document.getElementById('valor-carga-' + id).value || '0';
+                }
+
+                listaDeExerciciosParaGuardar.push(exercicioObj);
+            });
+
+            if (!validarTreino(dataGeral, listaDeExerciciosParaGuardar)) {
+                botaoGuardar.innerText = emEdicao ? "Atualizar Sessão" : "Guardar Sessão";
+                return;
+            }
+
+            const envelopeFinal = {
+                uid: auth.currentUser.uid,
+                userName: auth.currentUser.displayName || '',
+                userEmail: auth.currentUser.email || '',
+                data: dataGeral,
+                notas: notasGerais,
+                exercicios: listaDeExerciciosParaGuardar,
+                data_registo: new Date().toISOString()
+            };
+
+            try {
+                if (emEdicao) {
+                    await updateDoc(doc(db, "historico_wods", window.idTreinoEmEdicao), envelopeFinal);
+                    mostrarFeedback("Sessão atualizada com sucesso.", "sucesso");
+                } else {
+                    await addDoc(collection(db, "historico_wods"), envelopeFinal);
+                    mostrarFeedback("Sessão guardada com sucesso.", "sucesso");
+                }
+
+                resetFormularioTreino();
+                await window.carregarCalendario();
+                window.mudarEcra('calendario');
+            } catch (erro) {
+                console.error("Erro ao guardar treino:", erro);
+                botaoGuardar.innerText = emEdicao ? "Atualizar Sessão" : "Guardar Sessão";
+                mostrarFeedback("Não foi possível guardar a sessão.", "erro");
+            }
+        };
+
+        function atualizarCabecalhoWod() {
+            const nomesMeses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+            const ano = window.dataVisualizadaWod.getFullYear();
+            const mes = window.dataVisualizadaWod.getMonth();
+            document.getElementById('wod-mes-ano-display').innerText = `${nomesMeses[mes]} ${ano}`;
+        }
+
+        window.mudarMesWod = function(direcao) {
+            window.dataVisualizadaWod.setMonth(window.dataVisualizadaWod.getMonth() + direcao);
+            atualizarCabecalhoWod();
+            desenharGrelhaWods();
+        };
+
+        function getDataISOFromWodCalendar(day) {
+            const ano = window.dataVisualizadaWod.getFullYear();
+            const mes = window.dataVisualizadaWod.getMonth();
+            return `${ano}-${String(mes + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        function desenharGrelhaWods() {
+            const grid = document.getElementById('grid-dias-wod');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+            const ano = window.dataVisualizadaWod.getFullYear();
+            const mes = window.dataVisualizadaWod.getMonth();
+            const primeiroDiaDaSemana = new Date(ano, mes, 1).getDay();
+            const totalDiasNoMes = new Date(ano, mes + 1, 0).getDate();
+
+            for (let i = 0; i < primeiroDiaDaSemana; i++) {
+                grid.innerHTML += `<div class="dia-cal dia-vazio"></div>`;
+            }
+
+            for (let dia = 1; dia <= totalDiasNoMes; dia++) {
+                const dataIso = getDataISOFromWodCalendar(dia);
+                let classes = 'dia-cal dia-clicavel';
+                if (window.wodDatasComConteudo.has(dataIso)) classes += ' dia-wod';
+                if (window.dataSelecionadaWod === dataIso) classes += ' dia-wod-selecionado';
+
+                grid.innerHTML += `<div class="${classes}" onclick="selecionarDiaWod('${dataIso}')">${dia}</div>`;
+            }
+        }
+
+        window.selecionarDiaWod = function(dataIso) {
+            window.dataSelecionadaWod = dataIso;
+            document.getElementById('wodData').value = dataIso;
+            desenharGrelhaWods();
+        };
+
+        function normalizarListaWods(raw) {
+            const lista = Array.isArray(raw) ? raw : (raw?.data || raw?.workouts || raw?.wods || []);
+            return lista.map((item, index) => {
+                const exercicios = item.exercicios || item.movements || item.movimentos || item.exercises || [];
+                const descricao = item.descricao || item.description || item.instructions || item.details || '';
+                const nome = item.nome || item.name || item.title || `WOD ${index + 1}`;
+                const tipo = item.tipo || item.type || item.category || 'WOD';
+                const data = item.data || item.date || item.workoutDate || null;
+
+                return {
+                    id: item.id || item._id || `wod-${index}`,
+                    nome,
+                    tipo,
+                    data,
+                    descricao,
+                    exercicios: Array.isArray(exercicios) ? exercicios : [String(exercicios)],
+                    bruto: item
+                };
+            });
+        }
+
+        function filtrarWods(lista, dataEscolhida, textoPesquisa) {
+            return lista.filter(wod => {
+                const passouData = !dataEscolhida || wod.data === dataEscolhida || !wod.data;
+                const alvoTexto = `${wod.nome} ${wod.tipo} ${wod.descricao} ${(wod.exercicios || []).join(' ')}`.toLowerCase();
+                const passouTexto = !textoPesquisa || alvoTexto.includes(textoPesquisa);
+                return passouData && passouTexto;
+            });
+        }
+
+        function renderizarWODs(dataEscolhida = '', textoPesquisa = '') {
+            const area = document.getElementById('conteudo-wods');
+            const resultados = filtrarWods(window.wodsNaMemoria, dataEscolhida, textoPesquisa.toLowerCase());
+
+            if (!resultados.length) {
+                area.innerHTML = `<div class="card"><p class="loading-texto">Não foram encontrados WODs com os filtros atuais.</p></div>`;
+                return;
+            }
+
+            area.innerHTML = resultados.map((wod, index) => `
+                <div class="card">
+                    <div class="wod-meta">
+                        <span class="badge">🔥 ${wod.tipo || 'WOD'}</span>
+                        <span class="badge">📅 ${wod.data ? formatarData(wod.data) : (dataEscolhida ? formatarData(dataEscolhida) : 'Sem data')}</span>
+                    </div>
+
+                    <h3 style="border:none; padding-bottom:0; margin-bottom:10px; color:var(--cor-primaria);">${wod.nome}</h3>
+                    <p class="wod-descricao">${wod.descricao || 'Sem descrição detalhada disponível.'}</p>
+
+                    ${(wod.exercicios && wod.exercicios.length)
+                        ? `<ul class="wod-exercicios">${wod.exercicios.map(ex => `<li>${typeof ex === 'string' ? ex : JSON.stringify(ex)}</li>`).join('')}</ul>`
+                        : `<p class="wod-descricao">Sem lista de movimentos estruturada.</p>`
+                    }
+
+                    <div class="acoes-wod">
+                        <button class="btn-pequeno btn-principal" onclick="importarWod(${index}, '${(dataEscolhida || wod.data || '').replace(/'/g, "\\'")}')">⬇️ Importar</button>
+                        <button class="btn-pequeno btn-secundario" onclick="preencherFiltroComNome('${wod.nome.replace(/'/g, "\\'")}')">🔎 Filtrar</button>
+                        <button class="btn-pequeno btn-whatsapp" onclick="partilharWod(${index})">📲 Partilhar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.preencherFiltroComNome = function(nome) {
+            document.getElementById('wodPesquisarTexto').value = nome;
+            renderizarWODs(document.getElementById('wodData').value, nome.toLowerCase());
+        };
+
+        window.partilharWod = function(index) {
+            const listaFiltrada = filtrarWods(
+                window.wodsNaMemoria,
+                document.getElementById('wodData').value,
+                document.getElementById('wodPesquisarTexto').value.trim().toLowerCase()
+            );
+            const wod = listaFiltrada[index];
+            if (!wod) return;
+
+            const movimentos = (wod.exercicios || []).map(ex => typeof ex === 'string' ? ex : JSON.stringify(ex)).join('\n- ');
+            const texto = `🔥 *${wod.nome}*\nTipo: ${wod.tipo}\nData: ${wod.data || document.getElementById('wodData').value || '-'}\n\n${wod.descricao || ''}\n${movimentos ? '\nMovimentos:\n- ' + movimentos : ''}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
+        };
+
+        function inferirBlocosDoWod(wod) {
+            const texto = `${wod.nome} ${wod.tipo} ${wod.descricao}`.toLowerCase();
+            const exercicios = [];
+
+            if (texto.includes('amrap')) {
+                exercicios.push({ tipo_treino: 'amrap', categoria: 'rx', rondas: '', reps: '' });
+            } else if (texto.includes('emom')) {
+                exercicios.push({ tipo_treino: 'emom', categoria: 'rx', minutos: '', notas: wod.nome });
+            } else if (texto.includes('tabata')) {
+                exercicios.push({ tipo_treino: 'tabata', categoria: 'rx', score: '' });
+            } else if (texto.includes('for time') || texto.includes('rft')) {
+                exercicios.push({ tipo_treino: 'fortime', categoria: 'rx', tempo_total: '' });
+            } else {
+                exercicios.push({ tipo_treino: 'fortime', categoria: 'rx', tempo_total: '' });
+            }
+
+            return exercicios;
+        }
+
+        window.importarWod = function(index, dataFallback = '') {
+            const listaFiltrada = filtrarWods(
+                window.wodsNaMemoria,
+                document.getElementById('wodData').value,
+                document.getElementById('wodPesquisarTexto').value.trim().toLowerCase()
+            );
+            const wod = listaFiltrada[index];
+            if (!wod) return;
+
+            resetFormularioTreino();
+            window.mudarEcra('registo');
+
+            const dataParaUsar = wod.data || dataFallback || document.getElementById('wodData').value || '';
+            if (dataParaUsar) document.getElementById('dataTreino').value = dataParaUsar;
+
+            const lista = inferirBlocosDoWod(wod);
+            document.getElementById('lista-exercicios').innerHTML = '';
+            window.contadorExercicios = 0;
+            lista.forEach(bloco => window.adicionarExercicio(bloco));
+
+            const movimentosTexto = (wod.exercicios || [])
+                .map(ex => typeof ex === 'string' ? `- ${ex}` : `- ${JSON.stringify(ex)}`)
+                .join('\n');
+
+            document.getElementById('notasGerais').value =
+                `${wod.nome}\n${wod.descricao || ''}${movimentosTexto ? `\n\nMovimentos:\n${movimentosTexto}` : ''}`.trim();
+
+            mostrarFeedback('WOD importado para o registo. Ajusta os detalhes e guarda a sessão.', 'sucesso');
+        };
+
+        async function obterDadosWodDaApi(dataEscolhida) {
+            if (!CONFIG_WOD_API.enabled) {
+                return [
+                    {
+                        id: 'demo-1',
+                        nome: 'Cindy',
+                        tipo: 'AMRAP',
+                        data: dataEscolhida || null,
+                        descricao: '20 minutos AMRAP.',
+                        exercicios: ['5 Pull-ups', '10 Push-ups', '15 Air Squats']
+                    },
+                    {
+                        id: 'demo-2',
+                        nome: 'Fran',
+                        tipo: 'For Time',
+                        data: dataEscolhida || null,
+                        descricao: '21-15-9 reps for time.',
+                        exercicios: ['Thrusters', 'Pull-ups']
+                    }
+                ];
+            }
+
+            let url = `${CONFIG_WOD_API.baseUrl}${CONFIG_WOD_API.endpointList}`;
+            if (CONFIG_WOD_API.useDateQueryParam && dataEscolhida) {
+                const separador = url.includes('?') ? '&' : '?';
+                url += `${separador}${CONFIG_WOD_API.dateQueryParamName}=${encodeURIComponent(dataEscolhida)}`;
+            }
+
+            const resposta = await fetch(url, {
+                method: 'GET',
+                headers: CONFIG_WOD_API.headers
+            });
+
+            if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+            return await resposta.json();
+        }
+
+        window.carregarWODs = async function() {
+            const area = document.getElementById('conteudo-wods');
+            const dataEscolhida = document.getElementById('wodData').value || window.dataSelecionadaWod || '';
+            const textoPesquisa = document.getElementById('wodPesquisarTexto').value.trim().toLowerCase();
+
+            if (dataEscolhida) {
+                window.dataSelecionadaWod = dataEscolhida;
+                desenharGrelhaWods();
+            }
+
+            area.innerHTML = '<div class="card"><p class="loading-texto">A procurar WODs...</p></div>';
+
+            try {
+                const dados = await obterDadosWodDaApi(dataEscolhida);
+                window.wodsNaMemoria = normalizarListaWods(dados);
+
+                if (dataEscolhida && window.wodsNaMemoria.length) {
+                    window.wodDatasComConteudo.add(dataEscolhida);
+                }
+
+                desenharGrelhaWods();
+                renderizarWODs(dataEscolhida, textoPesquisa);
+
+                if (!CONFIG_WOD_API.enabled) {
+                    mostrarFeedback('Modo demo ativo no WOD Explorer. Liga a API em CONFIG_WOD_API.', 'aviso');
+                }
+            } catch (erro) {
+                console.error('Erro ao carregar WODs:', erro);
+                area.innerHTML = '<div class="card"><p style="text-align:center; color:var(--cor-erro);">Não foi possível carregar os WODs.</p></div>';
+                mostrarFeedback('Erro ao carregar WODs da API.', 'erro');
+            }
+        };
+
+        btnLogin.addEventListener('click', async () => {
+            try {
+                await signInWithPopup(auth, provider);
+            } catch (erro) {
+                console.error("Erro Firebase Auth completo:", erro);
+
+                if (erro.code === 'auth/unauthorized-domain') {
+                    mostrarFeedback("Este domínio não está autorizado no Firebase Authentication.", "erro");
+                } else if (erro.code === 'auth/popup-blocked') {
+                    mostrarFeedback("O browser bloqueou o popup de login. Permite popups e tenta novamente.", "erro");
+                } else if (erro.code === 'auth/popup-closed-by-user') {
+                    mostrarFeedback("O popup de login foi fechado antes de concluir.", "aviso");
+                } else {
+                    mostrarFeedback(`Erro ao entrar com Google: ${erro.code || 'desconhecido'}`, "erro");
+                }
+            }
+        });
+
+        btnLogout.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                mostrarFeedback("Sessão terminada com sucesso.", "sucesso");
+            } catch (erro) {
+                console.error("Erro ao terminar sessão:", erro);
+                mostrarFeedback("Não foi possível terminar sessão.", "erro");
+            }
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                window.utilizadorAtual = user;
+                atualizarInfoUtilizador(user);
+
+                ecraLogin.style.display = 'none';
+                appConteudo.style.display = 'block';
+
+                if (window.contadorExercicios === 0) {
+                    window.adicionarExercicio();
+                }
+
+                if (!document.getElementById('dataTreino').value) {
+                    document.getElementById('dataTreino').valueAsDate = new Date();
+                }
+
+                if (!document.getElementById('wodData').value) {
+                    document.getElementById('wodData').valueAsDate = new Date();
+                    window.dataSelecionadaWod = document.getElementById('wodData').value;
+                }
+
+                atualizarCabecalhoWod();
+                desenharGrelhaWods();
+                await window.carregarCalendario();
+            } else {
+                window.utilizadorAtual = null;
+                window.treinosGuardadosNaMemoria = {};
+                atualizarInfoUtilizador(null);
+
+                ecraLogin.style.display = 'flex';
+                appConteudo.style.display = 'none';
+
+                resetFormularioTreino();
+            }
+        });
+
+        window.addEventListener('load', () => {
+            if (window.contadorExercicios === 0) {
+                window.adicionarExercicio();
+            }
+            document.getElementById('dataTreino').valueAsDate = new Date();
+            document.getElementById('wodData').valueAsDate = new Date();
+            window.dataSelecionadaWod = document.getElementById('wodData').value;
+            atualizarCabecalhoWod();
+            desenharGrelhaWods();
+        });
+    </script>
+</body>
+</html>
