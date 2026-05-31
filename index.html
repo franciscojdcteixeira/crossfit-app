@@ -359,19 +359,39 @@
             border-radius: 999px;
         }
 
+        .menu-mobile-wrap {
+            position: sticky;
+            top: 12px;
+            z-index: 30;
+            margin-bottom: 20px;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 100%;
+            background: rgba(27, 33, 44, 0.92);
+            color: var(--texto-principal);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 14px 16px;
+            box-shadow: 0 10px 28px var(--sombra);
+            backdrop-filter: blur(12px);
+        }
+
+        body.light-mode .menu-toggle {
+            background: rgba(255,255,255,0.92);
+        }
+
         .navbar {
             display: flex;
             background: rgba(27, 33, 44, 0.85);
             padding: 8px;
             border-radius: 18px;
             box-shadow: 0 10px 28px var(--sombra);
-            margin-bottom: 20px;
+            margin-bottom: 0;
             align-items: center;
             gap: 6px;
             flex-wrap: wrap;
-            position: sticky;
-            top: 12px;
-            z-index: 20;
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255,255,255,0.04);
         }
@@ -548,17 +568,21 @@
         }
 
         .dia-vazio { background: transparent; border-color: transparent; }
+
         .dia-treino {
             background: linear-gradient(135deg, var(--cor-primaria), var(--cor-primaria-hover));
             color: white;
         }
+
         .dia-hoje { border: 2px solid var(--cor-primaria); }
         .dia-clicavel { cursor: pointer; }
         .dia-clicavel:hover { transform: scale(1.04); }
+
         .dia-wod {
             box-shadow: inset 0 0 0 1px rgba(53, 167, 255, 0.38);
             position: relative;
         }
+
         .dia-wod::after {
             content: '';
             width: 7px;
@@ -569,6 +593,7 @@
             bottom: 6px;
             right: 6px;
         }
+
         .dia-wod-selecionado {
             border: 2px solid var(--cor-azul);
             background: rgba(53, 167, 255, 0.14);
@@ -689,8 +714,26 @@
                 grid-template-columns: 1fr;
             }
 
+            .menu-toggle {
+                display: block;
+            }
+
+            .navbar {
+                display: none;
+                margin-top: 10px;
+                padding: 10px;
+                border-radius: 16px;
+                position: static;
+            }
+
+            .navbar.aberto {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
             .nav-btn {
-                min-width: calc(50% - 6px);
+                min-width: 100%;
                 flex: unset;
             }
 
@@ -699,7 +742,13 @@
             }
 
             .hero-title-small {
-                font-size: 1.28rem;
+                font-size: 1.18rem;
+            }
+
+            .hero-subtitle,
+            .subtexto-ajuda,
+            .nota-box {
+                font-size: 0.9rem;
             }
 
             h1.titulo-ecra,
@@ -715,7 +764,7 @@
             <div class="login-card">
                 <div class="hero-topline">🏋️ BOX MODE ACTIVE</div>
                 <h1 class="login-title">CrossFit<br>Box Tracker</h1>
-                <p class="login-subtitle">Regista treinos, acompanha PRs, explora WODs e mantém o teu histórico sempre pronto para a próxima sessão.</p>
+                <p class="login-subtitle">Regista treinos, acompanha PRs e mantém o teu histórico pronto para a próxima sessão.</p>
                 <button id="btn-login" class="btn-login-google">Entrar com Google</button>
             </div>
         </div>
@@ -724,7 +773,7 @@
             <div class="card hero-box hero-box-top">
                 <div class="hero-topline">🏋️ BOX MODE ACTIVE</div>
                 <div class="hero-title hero-title-small">TREINA.REGISTA.EVOLUI</div>
-                <p class="hero-subtitle">Regista sessões, acompanha PRs e explora WODs com uma interface mais ligada ao universo CrossFit.</p>
+                <p class="hero-subtitle">Regista sessões, acompanha PRs e organiza os teus treinos.</p>
             </div>
 
             <div id="mensagem-feedback" class="mensagem-feedback"></div>
@@ -737,12 +786,16 @@
                 </div>
             </div>
 
-            <div class="navbar">
-                <button class="nav-btn" id="btn-registo" onclick="mudarEcra('registo')">📝 Registo</button>
-                <button class="nav-btn ativo" id="btn-calendario" onclick="mudarEcra('calendario')">📅 Calendário</button>
-                <button class="nav-btn" id="btn-historico" onclick="mudarEcra('historico')">📋 Histórico</button>
-                <button class="nav-btn" id="btn-dashboard" onclick="mudarEcra('dashboard')">📈 Dashboard</button>
-                <button class="nav-btn" id="btn-wods" onclick="mudarEcra('wods')">🔥 WOD Explorer</button>
+            <div class="menu-mobile-wrap">
+                <button class="menu-toggle" id="btn-menu-toggle" onclick="alternarMenuMobile()">☰ Menu</button>
+
+                <div class="navbar" id="navbar-principal">
+                    <button class="nav-btn" id="btn-registo" onclick="mudarEcra('registo')">📝 Registo</button>
+                    <button class="nav-btn ativo" id="btn-calendario" onclick="mudarEcra('calendario')">📅 Calendário</button>
+                    <button class="nav-btn" id="btn-historico" onclick="mudarEcra('historico')">📋 Histórico</button>
+                    <button class="nav-btn" id="btn-dashboard" onclick="mudarEcra('dashboard')">📈 Dashboard</button>
+                    <button class="nav-btn" id="btn-wods" onclick="mudarEcra('wods')">🔥 WODs</button>
+                </div>
             </div>
 
             <div id="ecra-registo" class="ecra">
@@ -754,7 +807,7 @@
                         <label for="dataTreino">Data do treino</label>
                         <input type="date" id="dataTreino">
 
-                        <label for="notasGerais">Notas da box</label>
+                        <label for="notasGerais">Notas</label>
                         <textarea id="notasGerais" placeholder="Ex: Treino das 07h, boa energia, deadlifts pesados, adaptei muscle-ups..."></textarea>
                     </div>
 
@@ -766,7 +819,7 @@
             </div>
 
             <div id="ecra-calendario" class="ecra ativo">
-                <h1 class="titulo-ecra">Calendário da Box</h1>
+                <h1 class="titulo-ecra">Calendário</h1>
                 <div class="card">
                     <div class="calendario-header">
                         <button class="btn-cal-nav" onclick="mudarMes(-1)">❮</button>
@@ -780,18 +833,18 @@
 
                     <div id="grid-dias" class="grid-calendario"></div>
                 </div>
-                <p class="subtexto-ajuda">Clica num dia laranja para editar um treino guardado. Os teus registos continuam ligados ao Firebase.</p>
+                <p class="subtexto-ajuda">Toca num dia com treino para ver ou editar a sessão.</p>
             </div>
 
             <div id="ecra-historico" class="ecra">
-                <h1 class="titulo-ecra">Histórico de Treino</h1>
+                <h1 class="titulo-ecra">Histórico</h1>
                 <div id="conteudo-historico">
                     <div class="card"><p class="loading-texto">A carregar sessões...</p></div>
                 </div>
             </div>
 
             <div id="ecra-dashboard" class="ecra">
-                <h1 class="titulo-ecra">Painel de Performance</h1>
+                <h1 class="titulo-ecra">Performance</h1>
 
                 <div class="estatisticas-grid">
                     <div class="estatistica-destaque">
@@ -825,10 +878,10 @@
             </div>
 
             <div id="ecra-wods" class="ecra">
-                <h1 class="titulo-ecra">WOD Explorer</h1>
+                <h1 class="titulo-ecra">WODs</h1>
 
                 <div class="card">
-                    <h3>Explorar WODs</h3>
+                    <h3>Pesquisar WODs</h3>
 
                     <div class="linha-filtros">
                         <div>
@@ -850,13 +903,14 @@
                     <div class="dias-semana">
                         <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
                     </div>
+
                     <div id="grid-dias-wod" class="grid-calendario" style="margin-bottom:16px;"></div>
 
                     <button class="btn-principal" onclick="carregarWODs()">Procurar WODs</button>
                 </div>
 
                 <div class="nota-box">
-                    Liga este ecrã à API de WODs ajustando o objeto <strong>CONFIG_WOD_API</strong> no script. A app já fica preparada para data, mês, ano, filtro e importação para o registo.
+                    Pesquisa WODs por data ou nome e importa-os para o teu registo.
                 </div>
 
                 <div id="conteudo-wods" style="margin-top:20px;">
@@ -950,6 +1004,8 @@
         const btnLogout = document.getElementById('btn-logout');
         const utilizadorInfo = document.getElementById('utilizador-info');
         const feedback = document.getElementById('mensagem-feedback');
+        const navbarPrincipal = document.getElementById('navbar-principal');
+        const btnMenuToggle = document.getElementById('btn-menu-toggle');
 
         function mostrarFeedback(texto, tipo = 'sucesso') {
             feedback.className = 'mensagem-feedback';
@@ -1016,12 +1072,28 @@
             }
         };
 
+        window.alternarMenuMobile = function() {
+            if (!navbarPrincipal) return;
+            navbarPrincipal.classList.toggle('aberto');
+
+            if (btnMenuToggle) {
+                btnMenuToggle.innerText = navbarPrincipal.classList.contains('aberto')
+                    ? '✕ Fechar'
+                    : '☰ Menu';
+            }
+        };
+
         window.mudarEcra = function(nomeEcra) {
             document.querySelectorAll('.ecra').forEach(ecra => ecra.classList.remove('ativo'));
             document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('ativo'));
 
             document.getElementById('ecra-' + nomeEcra).classList.add('ativo');
             document.getElementById('btn-' + nomeEcra).classList.add('ativo');
+
+            if (window.innerWidth <= 640 && navbarPrincipal) {
+                navbarPrincipal.classList.remove('aberto');
+                if (btnMenuToggle) btnMenuToggle.innerText = '☰ Menu';
+            }
 
             if (nomeEcra === 'historico') window.carregarHistorico();
             if (nomeEcra === 'dashboard') window.carregarDashboard();
@@ -1704,7 +1776,6 @@
                         <span class="badge">🔥 ${wod.tipo || 'WOD'}</span>
                         <span class="badge">📅 ${wod.data ? formatarData(wod.data) : (dataEscolhida ? formatarData(dataEscolhida) : 'Sem data')}</span>
                     </div>
-
                     <h3 style="border:none; padding-bottom:0; margin-bottom:10px; color:var(--cor-primaria);">${wod.nome}</h3>
                     <p class="wod-descricao">${wod.descricao || 'Sem descrição detalhada disponível.'}</p>
 
@@ -1849,14 +1920,10 @@
 
                 desenharGrelhaWods();
                 renderizarWODs(dataEscolhida, textoPesquisa);
-
-                if (!CONFIG_WOD_API.enabled) {
-                    mostrarFeedback('Modo demo ativo no WOD Explorer. Liga a API em CONFIG_WOD_API.', 'aviso');
-                }
             } catch (erro) {
                 console.error('Erro ao carregar WODs:', erro);
                 area.innerHTML = '<div class="card"><p style="text-align:center; color:var(--cor-erro);">Não foi possível carregar os WODs.</p></div>';
-                mostrarFeedback('Erro ao carregar WODs da API.', 'erro');
+                mostrarFeedback('Erro ao carregar WODs.', 'erro');
             }
         };
 
